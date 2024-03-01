@@ -28,17 +28,18 @@ module RepoSyncer
       puts "#{repo.name}: failed #{e.message.join}"
     end
 
+    def branches
+      @branches ||= git.branches
+    end
+
     private
 
     def update
-      # puts "> fetch #{repo.name}"
       git.fetch
 
-      git.branches.each do |branch|
+      branches.each do |branch|
         remote = git.branch_remote(branch)
-        # print "  > updating #{branch}"
         git.rebase(remote, branch)
-        # puts ": successful"
       rescue Git::GitError => e
         puts "#{repo.name}.#{branch}: failed #{e.message.join}"
       end
