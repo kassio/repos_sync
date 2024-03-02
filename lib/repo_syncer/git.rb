@@ -1,0 +1,64 @@
+# frozen_string_literal: true
+
+require 'open3'
+
+module RepoSyncer
+  class Git
+    class GitError < StandardError
+      attr_reader :message, :status
+
+      def initialize(message, status)
+        @message = message
+        @status = status
+      end
+    end
+
+    def initialize(repo)
+      @repo = repo
+    end
+
+    def clone
+      git("clone", repo.remote, repo.local)
+    end
+
+    def pull
+      git("pull", dir: repo.local)
+    end
+
+    def fetch
+      git("fetch", "--all", dir: repo.local)
+    end
+
+    def branches
+      git("for-each-ref", "--format='%(refname:short)'", "refs/heads", dir: repo.local)
+    end
+
+    def branch_remote(branch)
+      git("config", "--get", "branch.#{branch}.remote", dir: repo.local).first
+    end
+
+    def rebase(remote, branch)
+      git("rebase", "#{remote}/#{branch}", branch, dir: repo.local)
+    end
+
+    def repo_exec(*args)
+      exec(args, dir: repo.local)
+    end
+
+    private
+
+    attr_reader :repo
+
+    def git(*args, dir: nil)
+      stdout, stderr, status = exec(args.unshift("git"), dir: dir)
+
+      return stdout.split("\n").compact if status.success?
+
+      raise GitError.new(stderr.split("\n").compact, status)
+    end
+
+    def exec(*args, dir: nil)
+      Open3.capture3(args.join(" "), chdir: dir)
+    end
+  end
+end

@@ -1,15 +1,42 @@
 # frozen_string_literal: true
 
-require_relative 'jobs'
 require_relative 'repo_syncer/config'
-require_relative 'repo_syncer/synchroniser'
+require_relative 'repo_syncer/repository'
+require_relative 'repo_syncer/job'
 
 module RepoSyncer
-  def self.sync!
-    config = Config.parse!
+  CSI = "\e["
 
-    config.repositories.each_with_object(Jobs.new) do |(name, repo), list|
-      list.add(name, Synchroniser.new(name, repo).async.sync)
-    end.await
+  class << self
+    def sync!
+      @jobs ||= []
+
+      Config.parse.repositories.each do |name, attributes|
+        job = Job.new(Repository.new(name, attributes))
+        job.start
+        @jobs << job
+      end
+
+      @jobs.sort_by!(&:name)
+
+      save_cursor
+
+      until @jobs.all?(&:complete?)
+        log
+        sleep 0.3
+      end
+
+      log
+    end
+
+    private
+
+    def log
+      clear_screen
+      puts @jobs.map(&:to_s).join("\n")
+    end
+
+    def save_cursor = print("#{CSI}s")
+    def clear_screen = print("#{CSI}u")
   end
 end

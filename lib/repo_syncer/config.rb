@@ -1,23 +1,21 @@
 # frozen_string_literal: true
 
 require 'json'
-require_relative '../settings'
-require_relative '../repository'
 
 module RepoSyncer
   class Config
-    def self.parse!
-      new.tap(&:parse!)
+    def self.parse
+      new.tap(&:parse)
     end
-
-    attr_reader :repositories, :settings
 
     def initialize
-      @settings = Settings.new
-      @repositories = {}
+      @config = {
+        settings: { colors: true },
+        repositories: {}
+      }
     end
 
-    def parse!
+    def parse
       config_files.flatten.each do |file|
         next unless File.exist?(file)
 
@@ -28,17 +26,23 @@ module RepoSyncer
       end
     end
 
+    def settings
+      @config[:settings]
+    end
+
+    def repositories
+      @config[:repositories]
+    end
+
     private
 
     def load_settings(config)
-      settings.color = config[:settings][:color] if config[:settings]&.key?(:color)
-      settings.after_sync = config[:settings][:afterSync] if config[:settings]&.key?(:afterSync)
+      settings[:colors] = config[:settings][:colors] if config[:settings]&.key?(:colors)
+      settings[:after_sync] = config[:settings][:afterSync] if config[:settings]&.key?(:afterSync)
     end
 
     def load_repositories(config)
-      @repositories.merge!(config[:repositories]&.each_with_object({}) do |(name, repo), list|
-        list[name] = Repository.new(name, repo)
-      end)
+      repositories.merge!(config.fetch(:repositories, {}))
     end
 
     def config_files
