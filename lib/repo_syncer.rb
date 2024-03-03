@@ -2,7 +2,7 @@
 
 require_relative 'repo_syncer/config'
 require_relative 'repo_syncer/repository'
-require_relative 'repo_syncer/job'
+require_relative 'repo_syncer/sync_job'
 
 module RepoSyncer
   CSI = "\e["
@@ -12,7 +12,7 @@ module RepoSyncer
       @jobs ||= []
 
       Config.parse.repositories.each do |name, attributes|
-        job = Job.new(Repository.new(name, attributes))
+        job = SyncJob.new(Repository.new(name, attributes))
         job.start
         @jobs << job
       end

@@ -3,7 +3,7 @@
 require 'concurrent-ruby'
 
 module RepoSyncer
-  class Job
+  class SyncJob
     class Async
       include Concurrent::Async
 
