@@ -4,7 +4,7 @@ require_relative 'git'
 
 module RepoSyncer
   class Repository
-    INITIAL_STATUS = { name: "", status: :updating, message: "" }.freeze
+    INITIAL_STATUS = { name: "", status: :pending, message: "" }.freeze
 
     attr_reader :name, :local, :remote, :after_sync, :status
 

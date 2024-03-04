@@ -3,7 +3,7 @@
 require 'concurrent-ruby'
 
 module RepoSyncer
-  class SyncJob
+  class Job
     class AsyncJob
       include Concurrent::Async
 
@@ -18,7 +18,8 @@ module RepoSyncer
     private_constant :AsyncJob
 
     STATUS_ICONS = {
-      updating: "🔄",
+      pending: "⏸️",
+      updating: "▶️",
       failed: "‼️",
       completed: "✅"
     }.freeze

@@ -2,7 +2,7 @@
 
 require_relative 'repo_syncer/config'
 require_relative 'repo_syncer/repository'
-require_relative 'repo_syncer/sync_job'
+require_relative 'repo_syncer/job'
 require_relative 'repo_syncer/screen_updater'
 
 module RepoSyncer
@@ -11,7 +11,7 @@ module RepoSyncer
       jobs = []
 
       Config.parse.repositories.each do |name, attributes|
-        jobs << SyncJob.new(Repository.new(name, attributes)).tap(&:start)
+        jobs << Job.new(Repository.new(name, attributes)).tap(&:start)
       end
 
       jobs.sort_by!(&:name)
