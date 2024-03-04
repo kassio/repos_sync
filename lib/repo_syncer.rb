@@ -29,7 +29,7 @@ module RepoSyncer
     private
 
     def log(jobs)
-      puts jobs.map(&:status).join
+      puts jobs.map(&:status).join("\n")
     end
   end
 end

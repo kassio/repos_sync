@@ -7,3 +7,4 @@ gem "tty"
 gem "tty-cursor"
 
 gem "ruby-lsp"
+gem "rubocop"

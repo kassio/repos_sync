@@ -4,7 +4,7 @@ require 'concurrent-ruby'
 
 module RepoSyncer
   class SyncJob
-    class Async
+    class AsyncJob
       include Concurrent::Async
 
       def initialize(repo)
@@ -15,6 +15,7 @@ module RepoSyncer
         @repo.clone_or_update
       end
     end
+    private_constant :AsyncJob
 
     STATUS_ICONS = {
       updating: "🔄",
@@ -26,7 +27,7 @@ module RepoSyncer
 
     def initialize(repo)
       @repo = repo
-      @worker = Async.new(repo)
+      @worker = AsyncJob.new(repo)
     end
 
     def name = repo.name
@@ -38,20 +39,17 @@ module RepoSyncer
 
     def status
       header = status_format(repo.status)
-      branches_status = branch_status&.map do |branch_status|
-        "  #{status_format(branch_status)}"
-      end.join("\n")
+      branches_status = branch_status&.join("\n")
 
-      <<~STATUS
-      #{header}
-      #{branches_status}
-      STATUS
+      [header, branches_status].join("\n").chomp
     end
 
     private
 
     def branch_status
-      repo.status[:branches].values&.sort_by { |b| b[:name] }
+      repo.status[:branches].values&.sort_by { |b| b[:name] }&.map do |branch_status|
+        "  #{status_format(branch_status)}"
+      end
     end
 
     def status_format(data)

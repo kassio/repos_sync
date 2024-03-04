@@ -17,17 +17,15 @@ module RepoSyncer
     end
 
     def clone_or_update
-      if Dir.exist?(local)
-        update
-      else
-        git.clone
+      status_flow(status) do
+        if Dir.exist?(local)
+          update
+        else
+          git.clone
+        end
+
+        call_after_sync
       end
-
-      call_after_sync
-
-      status.merge!(status: :completed)
-    rescue Git::GitError => e
-      status.merge!(status: :failed, message: e.message.join)
     end
 
     def branches
@@ -37,7 +35,7 @@ module RepoSyncer
     private
 
     def update
-      branches.each { |branch| status[:branches][branch] = INITIAL_STATUS.merge(name: branch) }
+      initialize_branches_status
 
       git.fetch
 
@@ -47,13 +45,24 @@ module RepoSyncer
     end
 
     def update_branch(branch)
-      status[:branches][branch].merge!(status: :updating)
-      git.branch_remote(branch).then do |remote|
+      status_flow(status[:branches][branch]) do
+        remote = git.branch_remote(branch)
         git.rebase(remote, branch)
       end
-      status[:branches][branch].merge!(status: :completed)
+    end
+
+    def status_flow(status)
+      status.merge!(status: :updating)
+      yield
+      status.merge!(status: :completed)
     rescue Git::GitError => e
-      status[:branches][branch].merge!(status: :failed, message: e.message.join)
+      status.merge!(status: :failed, message: e.message.join)
+    end
+
+    def initialize_branches_status
+      branches.each do |branch|
+        status[:branches][branch] = INITIAL_STATUS.merge(name: branch)
+      end
     end
 
     def call_after_sync
