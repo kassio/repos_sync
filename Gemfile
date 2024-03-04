@@ -2,5 +2,8 @@
 
 source "https://rubygems.org"
 
-gem "ruby-lsp"
 gem "concurrent-ruby", require: "concurrent"
+gem "tty"
+gem "tty-cursor"
+
+gem "ruby-lsp"

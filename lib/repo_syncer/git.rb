@@ -50,15 +50,16 @@ module RepoSyncer
     attr_reader :repo
 
     def git(*args, dir: nil)
-      stdout, stderr, status = exec(args.unshift("git"), dir: dir)
+      command = args.unshift("git")
+      output, status = exec(command, dir: dir)
 
-      return stdout.split("\n").compact if status.success?
+      return output.split("\n").compact if status.success?
 
-      raise GitError.new(stderr.split("\n").compact, status)
+      raise GitError.new(output.split("\n").compact, status)
     end
 
     def exec(*args, dir: nil)
-      Open3.capture3(args.join(" "), chdir: dir)
+      Open3.capture2e(args.join(" "), chdir: dir)
     end
   end
 end

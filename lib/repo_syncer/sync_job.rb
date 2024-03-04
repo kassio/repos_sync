@@ -16,8 +16,11 @@ module RepoSyncer
       end
     end
 
-    PENDING = " 🕰️ "
-    COMPLETE = " ✅"
+    STATUS_ICONS = {
+      updating: "🔄",
+      failed: "‼️",
+      completed: "✅"
+    }.freeze
 
     attr_reader :repo, :worker, :work
 
@@ -26,37 +29,35 @@ module RepoSyncer
       @worker = Async.new(repo)
     end
 
-    def name
-      repo.name
-    end
+    def name = repo.name
+    def complete? = work.complete?
 
     def start
       @work = worker.async.start
-      work.add_observer(self, :update)
     end
 
-    def complete?
-      work.complete?
-    end
+    def status
+      header = status_format(repo.status)
+      branches_status = branch_status&.map do |branch_status|
+        "  #{status_format(branch_status)}"
+      end.join("\n")
 
-    def to_s
-      "#{emoji} #{name}: #{state}"
-    end
-
-    def update(_, msg, *_args)
-      @state = msg&.first&.split("\n")&.join
+      <<~STATUS
+      #{header}
+      #{branches_status}
+      STATUS
     end
 
     private
 
-    def state
-      return "updated" if complete?
-
-      @state || "working"
+    def branch_status
+      repo.status[:branches].values&.sort_by { |b| b[:name] }
     end
 
-    def emoji
-      complete? ? COMPLETE : PENDING
+    def status_format(data)
+      msg = "#{STATUS_ICONS[data[:status]]} #{data[:name]}"
+      msg = "#{msg}: #{data[:message]}" unless data[:message].strip.empty?
+      msg
     end
   end
 end

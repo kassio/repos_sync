@@ -3,40 +3,52 @@
 require_relative 'repo_syncer/config'
 require_relative 'repo_syncer/repository'
 require_relative 'repo_syncer/sync_job'
+require 'tty/cursor'
 
 module RepoSyncer
-  CSI = "\e["
+  class Orchestrator
+    def initialize
+      @jobs = []
+      @cursor = TTY::Cursor
+    end
 
-  class << self
     def sync!
-      @jobs ||= []
-
       Config.parse.repositories.each do |name, attributes|
-        job = SyncJob.new(Repository.new(name, attributes))
-        job.start
-        @jobs << job
+        @jobs << SyncJob.new(Repository.new(name, attributes)).tap(&:start)
       end
 
-      @jobs.sort_by!(&:name)
+      jobs.sort_by!(&:name)
 
-      save_cursor
-
-      until @jobs.all?(&:complete?)
-        log
-        sleep 0.3
+      log_status
+      until jobs.all?(&:complete?)
+        sleep 0.2
+        clear_screen
+        log_status
       end
 
-      log
+      clear_screen
+      log_status
     end
 
     private
 
-    def log
-      clear_screen
-      puts @jobs.map(&:to_s).join("\n")
+    attr_reader :jobs, :cursor
+
+    def log_status
+      puts jobs.map(&:status).join
     end
 
-    def save_cursor = print("#{CSI}s")
-    def clear_screen = print("#{CSI}u")
+    def save_cursor
+      print cursor.save
+    end
+
+    def clear_screen
+      print cursor.restore
+      print cursor.clear_screen_down
+    end
+  end
+
+  def self.sync!
+    Orchestrator.new.sync!
   end
 end
