@@ -2,7 +2,7 @@
 
 require 'json'
 
-module RepoSyncer
+module ReposSyncer
   class Config
     def self.parse
       new.tap(&:parse)

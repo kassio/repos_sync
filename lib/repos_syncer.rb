@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
-require_relative 'repo_syncer/config'
-require_relative 'repo_syncer/repository'
-require_relative 'repo_syncer/job'
-require_relative 'repo_syncer/screen_updater'
+require_relative 'repos_syncer/config'
+require_relative 'repos_syncer/repository'
+require_relative 'repos_syncer/job'
+require_relative 'repos_syncer/screen_updater'
 
-module RepoSyncer
+module ReposSyncer
   class << self
     def sync!
       jobs = []

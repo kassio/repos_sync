@@ -2,7 +2,7 @@
 
 require 'open3'
 
-module RepoSyncer
+module ReposSyncer
   class Git
     class GitError < StandardError
       attr_reader :message, :status

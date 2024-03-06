@@ -2,7 +2,7 @@
 
 require 'tty/cursor'
 
-module RepoSyncer
+module ReposSyncer
   class ScreenUpdater
     class << self
       def cursor

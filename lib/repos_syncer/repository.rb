@@ -2,7 +2,7 @@
 
 require_relative 'git'
 
-module RepoSyncer
+module ReposSyncer
   class Repository
     INITIAL_STATUS = { name: "", status: :pending, message: "" }.freeze
 

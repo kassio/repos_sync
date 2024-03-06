@@ -2,7 +2,7 @@
 
 require 'concurrent-ruby'
 
-module RepoSyncer
+module ReposSyncer
   class Job
     class AsyncJob
       include Concurrent::Async
