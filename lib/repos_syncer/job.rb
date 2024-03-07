@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'concurrent-ruby'
+require 'pastel'
 
 module ReposSyncer
   class Job
@@ -17,18 +18,10 @@ module ReposSyncer
     end
     private_constant :AsyncJob
 
-    STATUS_ICONS = {
-      pending: "⏸️",
-      updating: "▶️",
-      failed: "‼️",
-      completed: "✅"
-    }.freeze
-
-    attr_reader :repo, :worker, :work
-
     def initialize(repo)
       @repo = repo
       @worker = AsyncJob.new(repo)
+      @colorizer = Pastel.new
     end
 
     def name = repo.name
@@ -47,6 +40,8 @@ module ReposSyncer
 
     private
 
+    attr_reader :repo, :worker, :work, :colorizer
+
     def branch_status
       repo.status[:branches].values&.sort_by { |b| b[:name] }&.map do |branch_status|
         "  #{status_format(branch_status)}"
@@ -54,9 +49,18 @@ module ReposSyncer
     end
 
     def status_format(data)
-      msg = "#{STATUS_ICONS[data[:status]]} #{data[:name]}"
+      msg = "#{status_icons[data[:status]]} #{data[:name]}"
       msg = "#{msg}: #{data[:message]}" unless data[:message].strip.empty?
       msg
+    end
+
+    def status_icons
+      @status_icons ||= {
+        pending: colorizer.yellow(""),
+        updating: colorizer.blue(""),
+        failed: colorizer.red("󰀨"),
+        completed: colorizer.green("")
+      }
     end
   end
 end
