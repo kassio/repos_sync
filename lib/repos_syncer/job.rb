@@ -33,8 +33,9 @@ module ReposSyncer
     def status
       [
         formatter.format(repo.status),
-        formatter.format_multiple(repo.status[:branches].values)
-      ].join("\n").chomp
+        formatter.format_branches(repo.status[:branches].values),
+        formatter.format(repo.status[:after_sync], indent: 2)
+      ].compact.join("\n").chomp
     end
 
     private

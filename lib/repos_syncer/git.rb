@@ -26,26 +26,22 @@ module ReposSyncer
     end
 
     def fetch
-      remotes.each { |remote| git("fetch", remote, dir: repo.local) }
+      git("fetch --all", dir: repo.local)
     end
 
     def branches
-      git("for-each-ref", "--format='%(refname:short)'", "refs/heads", dir: repo.local)
-    end
-
-    def remotes
-      git("remote", dir: repo.local)
+      git("for-each-ref --format='%(refname:short)' refs/heads", dir: repo.local)
     end
 
     def branch_remote(branch)
-      git("config", "--get", "branch.#{branch}.remote", dir: repo.local).first
+      git("config --get branch.#{branch}.remote", dir: repo.local).first
     end
 
     def rebase(remote, branch)
-      git("rebase", "#{remote}/#{branch}", branch, dir: repo.local)
+      git("rebase #{remote}/#{branch} #{branch}", dir: repo.local)
     end
 
-    def repo_exec(*args)
+    def repo_exec(args)
       exec(args, dir: repo.local)
     end
 
@@ -53,8 +49,8 @@ module ReposSyncer
 
     attr_reader :repo
 
-    def git(*args, dir: nil)
-      command = args.unshift("git")
+    def git(args, dir: nil)
+      command = "git #{args}"
       output, status = exec(command, dir: dir)
 
       return output.split("\n").compact if status.success?
@@ -62,8 +58,8 @@ module ReposSyncer
       raise GitError.new(output.split("\n").compact, status)
     end
 
-    def exec(*args, dir: nil)
-      Open3.capture2e(args.join(" "), chdir: dir)
+    def exec(args, dir: nil)
+      Open3.capture2e(args, chdir: dir)
     end
   end
 end

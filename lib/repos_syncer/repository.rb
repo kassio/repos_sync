@@ -13,17 +13,22 @@ module ReposSyncer
       @local = attributes.fetch(:local).gsub('$HOME', Dir.home).gsub('${HOME}', Dir.home)
       @remote = attributes.fetch(:remote)
       @after_sync = attributes.fetch(:afterSync, nil)
+
       @status = INITIAL_STATUS.merge(name: name, status: :updating, branches: {})
+      @status[:after_sync] = INITIAL_STATUS.merge(name: "after sync", message: after_sync) unless after_sync.nil?
     end
 
     def clone_or_update
-      status_flow(status) do
+      flow(status) do |state|
         if Dir.exist?(local)
-          update
+          state.merge!(message: "update repository branches")
+          update(state)
         else
+          state.merge!(message: "clone repository")
           git.clone
         end
 
+        state.merge!(message: "")
         call_after_sync
       end
     end
@@ -34,25 +39,30 @@ module ReposSyncer
 
     private
 
-    def update
+    def update(state)
+      initialize_branches_status
+      state.merge!(message: "fetching remotes")
+
       git.fetch
 
-      initialize_branches_status
+      state.merge!(message: "updating branches")
       branches.each { |branch| update_branch(branch) }
     end
 
     def update_branch(branch)
-      status_flow(status[:branches][branch]) do
+      flow(status[:branches][branch]) do |state|
         remote = git.branch_remote(branch)
+        state.merge!(message: "rebasing")
         git.rebase(remote, branch)
+        state.merge!(message: "")
       end
     end
 
-    def status_flow(status)
+    def flow(status)
       status.merge!(status: :updating)
-      yield
+      yield(status)
       status.merge!(status: :completed)
-    rescue Git::GitError => e
+    rescue => e
       status.merge!(status: :failed, message: e.message.join)
     end
 
@@ -65,8 +75,9 @@ module ReposSyncer
     def call_after_sync
       return if after_sync.nil?
 
-      status.merge!(message: after_sync.join(" "))
-      git.repo_exec(*after_sync)
+      flow(status[:after_sync]) do
+        git.repo_exec(*after_sync)
+      end
     end
 
     def git

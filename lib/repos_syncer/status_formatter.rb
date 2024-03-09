@@ -17,7 +17,7 @@ module ReposSyncer
       @icons = {
         pending: "",
         updating: "",
-        failed: "󰀨",
+        failed: "",
         completed: ""
       }
 
@@ -29,17 +29,19 @@ module ReposSyncer
       end
     end
 
-    def format(data)
-      msg = "#{icons[data[:status]]} #{data[:name]}"
+    def format(data, indent: 0)
+      return if data.nil?
+
+      msg = "#{' '*indent}#{icons[data[:status]]} #{data[:name]}"
       msg = "#{msg}: #{data[:message]}" unless data[:message].strip.empty?
       msg
     end
 
-    def format_multiple(data)
+    def format_branches(data)
       return if data.nil?
 
       data.sort_by { |b| b[:name] }.map do |value|
-        "  #{format(value)}"
+        format(value, indent: 2)
       end
     end
 
