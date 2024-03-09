@@ -10,9 +10,9 @@ module ReposSyncer
 
     def initialize(name, attributes)
       @name = name.to_s
-      @local = attributes[:local].gsub('$HOME', Dir.home).gsub('${HOME}', Dir.home)
-      @remote = attributes[:remote]
-      @after_sync = attributes[:afterSync]
+      @local = attributes.fetch(:local).gsub('$HOME', Dir.home).gsub('${HOME}', Dir.home)
+      @remote = attributes.fetch(:remote)
+      @after_sync = attributes.fetch(:afterSync, nil)
       @status = INITIAL_STATUS.merge(name: name, status: :updating, branches: {})
     end
 
