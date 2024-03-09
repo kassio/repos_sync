@@ -1,0 +1,50 @@
+# frozen_string_literal: true
+
+require 'pastel'
+
+module ReposSyncer
+  class StatusFormatter
+    COLORS = {
+      pending: :yellow,
+      updating: :blue,
+      failed: :red,
+      completed: :green
+    }.freeze
+
+    def initialize(colors: nil)
+      colors = true if colors.nil?
+
+      @icons = {
+        pending: "",
+        updating: "",
+        failed: "󰀨",
+        completed: ""
+      }
+
+      if colors
+        colorizer = Pastel.new
+        COLORS.each do |key, color|
+          @icons[key] = colorizer.decorate(@icons[key], color)
+        end
+      end
+    end
+
+    def format(data)
+      msg = "#{icons[data[:status]]} #{data[:name]}"
+      msg = "#{msg}: #{data[:message]}" unless data[:message].strip.empty?
+      msg
+    end
+
+    def format_multiple(data)
+      return if data.nil?
+
+      data.sort_by { |b| b[:name] }.map do |value|
+        "  #{format(value)}"
+      end
+    end
+
+    private
+
+    attr_reader :icons
+  end
+end
