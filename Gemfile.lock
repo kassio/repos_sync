@@ -1,10 +1,14 @@
 GEM
   remote: https://rubygems.org/
   specs:
+    addressable (2.8.6)
+      public_suffix (>= 2.0.2, < 6.0)
     ast (2.4.2)
     concurrent-ruby (1.2.3)
     equatable (0.5.0)
     json (2.7.1)
+    json-schema (4.1.1)
+      addressable (>= 2.8)
     language_server-protocol (3.17.0.3)
     necromancer (0.3.0)
     parallel (1.24.0)
@@ -15,6 +19,7 @@ GEM
       equatable (~> 0.5.0)
       tty-screen (~> 0.4.3)
     prism (0.24.0)
+    public_suffix (5.0.4)
     racc (1.7.3)
     rainbow (3.1.1)
     regexp_parser (2.9.0)
@@ -83,6 +88,8 @@ PLATFORMS
 
 DEPENDENCIES
   concurrent-ruby
+  json-schema
+  pastel
   rubocop
   ruby-lsp
   tty

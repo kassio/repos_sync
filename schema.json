@@ -1,0 +1,63 @@
+{
+  "$id": "https://gitlab.com/kassio/repos_syncer/-/blob/main/schema.json",
+  "description": "Git Repositories Syncer - configuration schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "repositories"
+  ],
+  "properties": {
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "anyOf": [
+        "colors",
+        "afterSync"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "colors": {
+          "type": "boolean"
+        },
+        "afterSync": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "repositories": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[A-z0-9._\\- ]+$": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "required": [
+            "remote",
+            "local"
+          ],
+          "properties": {
+            "remote": {
+              "type": "string"
+            },
+            "local": {
+              "type": "string"
+            },
+            "afterSync": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
