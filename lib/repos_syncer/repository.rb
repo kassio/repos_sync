@@ -35,13 +35,10 @@ module ReposSyncer
     private
 
     def update
-      initialize_branches_status
-
       git.fetch
 
+      initialize_branches_status
       branches.each { |branch| update_branch(branch) }
-    rescue StandardError => e
-      status.merge!(status: :failed, message: e.message.join)
     end
 
     def update_branch(branch)

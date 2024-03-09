@@ -26,11 +26,15 @@ module ReposSyncer
     end
 
     def fetch
-      git("fetch", "--all", dir: repo.local)
+      remotes.each { |remote| git("fetch", remote, dir: repo.local) }
     end
 
     def branches
       git("for-each-ref", "--format='%(refname:short)'", "refs/heads", dir: repo.local)
+    end
+
+    def remotes
+      git("remote", dir: repo.local)
     end
 
     def branch_remote(branch)
