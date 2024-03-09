@@ -32,7 +32,7 @@ module ReposSyncer
     def format(data, indent: 0)
       return if data.nil?
 
-      msg = "#{' '*indent}#{icons[data[:status]]} #{data[:name]}"
+      msg = "#{' ' * indent}#{icons[data[:status]]} #{data[:name]}"
       msg = "#{msg}: #{data[:message]}" unless data[:message].strip.empty?
       msg
     end
