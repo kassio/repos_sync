@@ -9,6 +9,12 @@ require_relative 'repos_syncer/status_formatter'
 module ReposSyncer
   class << self
     def sync!
+      benchmark { sync }
+    end
+
+    private
+
+    def sync
       config = Config.parse
       formatter = StatusFormatter.new(colors: config.settings[:colors])
 
@@ -28,7 +34,13 @@ module ReposSyncer
       log(jobs)
     end
 
-    private
+    def benchmark
+      start_mark = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      yield
+      elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - start_mark
+
+      puts "\n  #{elapsed.ceil(2)}s"
+    end
 
     def log(jobs)
       puts jobs.map(&:status).join("\n")
