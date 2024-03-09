@@ -62,7 +62,7 @@ module ReposSyncer
       status.merge!(status: :updating)
       yield(status)
       status.merge!(status: :completed)
-    rescue => e
+    rescue StandardError => e
       status.merge!(status: :failed, message: e.message.join)
     end
 
