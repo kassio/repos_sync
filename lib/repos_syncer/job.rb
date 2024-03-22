@@ -32,7 +32,7 @@ module ReposSyncer
 
     def status
       [
-        main_status,
+        repo_status,
         branches_status,
         after_sync_status
       ].compact.join("\n").chomp
@@ -42,7 +42,7 @@ module ReposSyncer
 
     attr_reader :repo, :worker, :work, :formatter
 
-    def main_status = formatter.format(repo.status)
+    def repo_status = formatter.format(repo.status)
     def branches_status = formatter.format_branches(repo.status[:branches].values)
     def after_sync_status = formatter.format(repo.status[:after_sync], indent: 2)
   end
