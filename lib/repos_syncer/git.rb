@@ -21,10 +21,6 @@ module ReposSyncer
       git("clone", repo.remote, repo.local)
     end
 
-    def pull
-      git("pull", dir: repo.local)
-    end
-
     def fetch
       git("fetch --all", dir: repo.local)
     end
