@@ -6,17 +6,24 @@ module ReposSyncer
   class Repository
     INITIAL_STATUS = { name: "", status: :pending, message: "" }.freeze
 
-    attr_reader :name, :local, :remote, :after_sync, :status
+    attr_reader :name,
+      :local,
+      :remote,
+      :after_sync,
+      :status
 
     def initialize(name, attributes)
       @name = name.to_s
       @local = attributes.fetch(:local).gsub('$HOME', Dir.home).gsub('${HOME}', Dir.home)
       @remote = attributes.fetch(:remote)
       @after_sync = attributes.fetch(:afterSync, nil)
+      @fetch_all = attributes.fetch(:fetchAll, true)
 
       @status = INITIAL_STATUS.merge(name: name, status: :updating, branches: {})
       @status[:after_sync] = INITIAL_STATUS.merge(name: "after sync", message: after_sync) unless after_sync.nil?
     end
+
+    def fetch_all? = @fetch_all
 
     def clone_or_update
       flow(status) do |state|

@@ -22,7 +22,11 @@ module ReposSyncer
     end
 
     def fetch
-      git("fetch --all", dir: repo.local)
+      if repo.fetch_all?
+        git("fetch --all", dir: repo.local)
+      else
+        git("fetch", dir: repo.local)
+      end
     end
 
     def branches
