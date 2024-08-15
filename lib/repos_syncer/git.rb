@@ -18,7 +18,7 @@ module ReposSyncer
     end
 
     def clone
-      git("clone", repo.remote, repo.local)
+      git("clone #{repo.remote} #{repo.local}")
     end
 
     def fetch
@@ -59,7 +59,11 @@ module ReposSyncer
     end
 
     def exec(args, dir: nil)
-      Open3.capture2e(args, chdir: dir)
+      if dir.nil?
+        Open3.capture2e(args)
+      else
+        Open3.capture2e(args, chdir: dir)
+      end
     end
   end
 end
