@@ -10,8 +10,6 @@ def system!(*)
 end
 
 FileUtils.chdir APP_ROOT do
-  system! "asdf install"
-
   puts "== Installing dependencies =="
   system! "gem install bundler --conservative"
   system("bundle check") || system!("bundle install")
