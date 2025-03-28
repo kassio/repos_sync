@@ -2,8 +2,6 @@
 
 source "https://rubygems.org"
 
-gem "concurrent-ruby", require: "concurrent"
-
 # config
 gem "json-schema"
 

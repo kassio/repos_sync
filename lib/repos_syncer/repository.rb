@@ -18,22 +18,23 @@ module ReposSyncer
     end
 
     def sync
-      clone_repo
-      update_local
-      after_sync
+      if Dir.exist?(local)
+        update_local
+        after_sync
+      else
+        clone_repo
+      end
     end
 
     private
 
     def clone_repo
-      return if Dir.exist?(local)
-
       run("cloning") { git.clone }
     end
 
     def update_local
       git.fetch
-      git.branches.each do |branch|
+      git.branches.map do |branch|
         run(branch) do
           remote = git.branch_remote(branch)
           git.rebase(remote, branch)
@@ -48,7 +49,7 @@ module ReposSyncer
     end
 
     def run(title)
-      spinner = root_spinner.register(spinner_label(title))
+      spinner = root_spinner.register(spinner_label(title)).tap(&:start)
       spinner.run do
         yield
       rescue Git::GitError => e
@@ -63,7 +64,12 @@ module ReposSyncer
         spinner_label(name),
         success_mark: "\e[32m#{TTY::Spinner::TICK}\e[0m",
         error_mark: "\e[31m#{TTY::Spinner::CROSS}\e[0m",
-        format: :dots
+        format: :dots,
+        style: {
+          top: "",
+          middle: "   ",
+          bottom: "   "
+        }
       ).tap(&:auto_spin)
     end
 

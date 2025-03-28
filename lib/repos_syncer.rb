@@ -2,40 +2,43 @@
 
 require_relative "repos_syncer/config"
 require_relative "repos_syncer/repository"
-require_relative "repos_syncer/job"
-require_relative "repos_syncer/screen_updater"
 
 module ReposSyncer
   class Syncer
+    class Job
+      private attr_reader :repo, :thread
+
+      def initialize(repo)
+        @repo = repo
+        @thread = Thread.new { repo.sync }
+      end
+
+      def name = repo.name
+      def join = thread.join
+    end
+
     def initialize
       @config = Config.parse
     end
 
     def sync
-      benchmark do
-        jobs = config.repositories.map do |name, attributes|
-          repo = Repository.new(name, attributes)
-          Job.start(repo)
-        end.sort_by(&:name)
+      started_at = timestamp
+      config
+        .repositories
+        .map { |name, attributes| Repository.new(name, attributes) }
+        .map { |repo| Job.new(repo) }
+        .each(&:join)
+        .sort_by(&:name)
 
-        await(jobs)
-      end
+      puts "\n󰥔 #{(timestamp - started_at).ceil(2)}s"
     end
 
     private
 
     attr_reader :config
 
-    def await(jobs)
-      sleep 0.2 until jobs.all?(&:complete?)
-    end
-
-    def benchmark
-      start_mark = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-      yield
-      elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - start_mark
-
-      puts "\n󰥔 #{elapsed.ceil(2)}s"
+    def timestamp
+      Process.clock_gettime(Process::CLOCK_MONOTONIC)
     end
   end
 
