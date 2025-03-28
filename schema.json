@@ -12,8 +12,7 @@
       "additionalProperties": false,
       "anyOf": [
         "colors",
-        "afterSync",
-        "fetchAll"
+        "afterSync"
       ],
       "properties": {
         "name": {
@@ -24,9 +23,6 @@
         },
         "afterSync": {
           "type": "string"
-        },
-        "fetchAll": {
-          "type": "boolean"
         }
       }
     },
