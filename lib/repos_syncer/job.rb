@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
-require 'concurrent-ruby'
+require "concurrent-ruby"
 
+# Runs the update in a concurrent job
 module ReposSyncer
   class Job
     class AsyncJob
@@ -12,38 +13,29 @@ module ReposSyncer
       end
 
       def start
-        @repo.clone_or_update
+        @repo.sync
       end
     end
     private_constant :AsyncJob
 
-    def initialize(repo, formatter)
-      @repo = repo
-      @formatter = formatter
-      @worker = AsyncJob.new(repo)
+    def self.start(repo)
+      new(repo).tap(&:start)
     end
 
-    def name = repo.name
-    def complete? = work.complete?
+    def initialize(repo)
+      @repo = repo
+      @worker = AsyncJob.new(repo)
+    end
 
     def start
       @work = worker.async.start
     end
 
-    def status
-      [
-        repo_status,
-        branches_status,
-        after_sync_status
-      ].compact.join("\n").chomp
-    end
+    def name = repo.name
+    def complete? = work.complete?
 
     private
 
-    attr_reader :repo, :worker, :work, :formatter
-
-    def repo_status = formatter.format(repo.status)
-    def branches_status = formatter.format_branches(repo.status[:branches].values)
-    def after_sync_status = formatter.format(repo.status[:after_sync], indent: 2)
+    attr_reader :repo, :worker, :work
   end
 end

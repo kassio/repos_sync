@@ -4,14 +4,7 @@ require 'open3'
 
 module ReposSyncer
   class Git
-    class GitError < StandardError
-      attr_reader :message, :status
-
-      def initialize(message, status)
-        @message = message
-        @status = status
-      end
-    end
+    GitError = Class.new(StandardError)
 
     def initialize(repo)
       @repo = repo
@@ -22,11 +15,7 @@ module ReposSyncer
     end
 
     def fetch
-      if repo.fetch_all?
-        git("fetch --all", dir: repo.local)
-      else
-        git("fetch", dir: repo.local)
-      end
+      git("fetch", dir: repo.local)
     end
 
     def branches
@@ -53,9 +42,9 @@ module ReposSyncer
       command = "git #{args}"
       output, status = exec(command, dir: dir)
 
-      return output.split("\n").compact if status.success?
+      return output.lines(chomp: true).compact if status.success?
 
-      raise GitError.new(output.split("\n").compact, status)
+      raise GitError, output.lines(chomp: true).first
     end
 
     def exec(args, dir: nil)
