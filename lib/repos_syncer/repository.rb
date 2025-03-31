@@ -1,20 +1,22 @@
 # frozen_string_literal: true
 
 require_relative "git"
-require "tty-spinner"
+require_relative "spinner"
 
 module ReposSyncer
   class Repository
     attr_reader :name,
       :local,
       :remote,
-      :after_sync_cmd
+      :after_sync_cmd,
+      :spinner
 
     def initialize(name, attributes)
       @name = name.to_s
       @local = attributes.fetch(:local).gsub("$HOME", Dir.home).gsub("${HOME}", Dir.home)
       @remote = attributes.fetch(:remote)
       @after_sync_cmd = attributes.fetch(:afterSync, nil)
+      @spinner = Spinner.new(name)
     end
 
     def sync
@@ -29,13 +31,13 @@ module ReposSyncer
     private
 
     def clone_repo
-      run("cloning") { git.clone }
+      spinner.run_on_child("cloning") { git.clone }
     end
 
     def update_local
-      git.fetch
+      spinner.run_on_top { git.fetch }
       git.branches.map do |branch|
-        run(branch) do
+        spinner.run_on_child(branch) do
           remote = git.branch_remote(branch)
           git.rebase(remote, branch)
         end
@@ -43,38 +45,9 @@ module ReposSyncer
     end
 
     def after_sync
-      return if after_sync_cmd.nil?
+      return spinner.stop if after_sync_cmd.nil?
 
-      run("after sync") { git.repo_exec(*after_sync_cmd) }
-    end
-
-    def run(title)
-      spinner = root_spinner.register(spinner_label(title)).tap(&:start)
-      spinner.run do
-        yield
-      rescue Git::GitError => e
-        spinner.error(e.message)
-      else
-        spinner.success
-      end
-    end
-
-    def root_spinner
-      @root_spinner ||= TTY::Spinner::Multi.new(
-        spinner_label(name),
-        success_mark: "\e[32m#{TTY::Spinner::TICK}\e[0m",
-        error_mark: "\e[31m#{TTY::Spinner::CROSS}\e[0m",
-        format: :dots,
-        style: {
-          top: "",
-          middle: "   ",
-          bottom: "   "
-        }
-      ).tap(&:auto_spin)
-    end
-
-    def spinner_label(title)
-      ":spinner #{title}"
+      spinner.run_on_child("after sync") { git.repo_exec(*after_sync_cmd) }
     end
 
     def git
