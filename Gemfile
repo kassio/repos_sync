@@ -6,8 +6,6 @@ source "https://rubygems.org"
 gem "json-schema"
 
 # ui
-gem "tty"
-gem "tty-cursor"
 gem "tty-spinner"
 gem "pastel"
 
