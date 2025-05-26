@@ -1,7 +1,0 @@
-#!/usr/bin/env sh
-
-base="$(realpath "$0")"
-base="$(dirname "${base}")"
-base="$(cd "${base}/.." && pwd)"
-
-irb -I"${base}/lib" -r repos_syncer

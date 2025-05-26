@@ -103,7 +103,6 @@ DEPENDENCIES
   ruby-lsp
   tty
   tty-cursor
-  tty-spinner
 
 BUNDLED WITH
    2.5.6
