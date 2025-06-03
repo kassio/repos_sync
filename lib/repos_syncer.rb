@@ -15,13 +15,12 @@ module ReposSyncer
 
     def sync
       benchmark do
-        jobs = config.repositories.map do |name, attributes|
-          Job.new(Repository.new(name, attributes), formatter).tap(&:start)
-        end.sort_by(&:name)
-
-        await(jobs)
-
-        log(jobs)
+        config
+          .repositories
+          .then(&method(:start_jobs))
+          .sort_by(&:name)
+          .then(&method(:await))
+          .then(&method(:log))
       end
     end
 
@@ -29,13 +28,21 @@ module ReposSyncer
 
     attr_reader :config, :formatter
 
-    def await(jobs)
-      until jobs.all?(&:complete?)
-        ScreenUpdater.autoclean do
-          log(jobs)
-          sleep 0.2
-        end
+    def start_jobs(attributes)
+      attributes.map do |name, attributes|
+        Repository
+          .new(name, attributes)
+          .then { |repo| Job.new(repo, formatter).tap(&:start) }
       end
+    end
+
+    def await(jobs)
+      ScreenUpdater.autoclean -> { jobs.all?(&:complete?) } do
+        log(jobs)
+        sleep 0.2
+      end
+
+      jobs
     end
 
     def benchmark

@@ -53,7 +53,17 @@ module ReposSyncer
       git.fetch
 
       state.merge!(message: "updating branches")
-      branches.each { |branch| update_branch(branch) }
+
+      update_branches
+    end
+
+    def update_branches
+      main = git.branch_main
+      update_branch(main)
+
+      branches
+        .difference([main])
+        .each { |branch| update_branch(branch) }
     end
 
     def update_branch(branch)

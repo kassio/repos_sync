@@ -33,8 +33,16 @@ module ReposSyncer
       git("for-each-ref --format='%(refname:short)' refs/heads", dir: repo.local)
     end
 
+    def branch_main
+      git("symbolic-ref refs/remotes/origin/HEAD --short", dir: repo.local)
+        .first
+        .split("/")
+        .last
+    end
+
     def branch_remote(branch)
-      git("config --get branch.#{branch}.remote", dir: repo.local).first
+      git("config --get branch.#{branch}.remote", dir: repo.local)
+        .first
     end
 
     def rebase(remote, branch)

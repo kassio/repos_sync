@@ -9,11 +9,13 @@ module ReposSyncer
         @cursor ||= TTY::Cursor
       end
 
-      def autoclean
-        print cursor.save
-        yield
-        print cursor.restore
-        print cursor.clear_screen_down
+      def autoclean(condition)
+        until condition.call
+          print cursor.save
+          yield
+          print cursor.restore
+          print cursor.clear_screen_down
+        end
       end
     end
   end
