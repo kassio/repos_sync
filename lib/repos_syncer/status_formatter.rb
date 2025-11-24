@@ -40,9 +40,12 @@ module ReposSyncer
     def format_branches(data)
       return if data.nil?
 
-      data.sort_by { |b| b[:name] }.map do |value|
-        format(value, indent: 2)
-      end
+      main, others = data.partition { |b| b[:name] =~ /^(master|main)$/ }
+
+      others
+        .sort_by { |b| b[:name] }
+        .map { |b| format(b, indent: 2) }
+        .prepend(format(main.first, indent: 2))
     end
 
     private
