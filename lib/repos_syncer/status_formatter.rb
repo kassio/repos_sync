@@ -44,8 +44,8 @@ module ReposSyncer
 
       others
         .sort_by { |b| b[:name] }
+        .prepend(main.first)
         .map { |b| format(b, indent: 2) }
-        .prepend(format(main.first, indent: 2))
     end
 
     private
